@@ -62,6 +62,18 @@ for x in sets_en:
     if re.search(r'(tg|gg)$', x['id']):
         cen, cit = set_cards('en', x['id']), set_cards('it', x['id'])
         for k, c in cen.items(): n_tg += add(c, cit.get(k), 'TG', x['id'])
+# lista manuale (tools/extra.json): carte a tutta carta che i dati non distinguono dalle normali
+extra = json.load(open(os.path.join(ROOT, 'tools', 'extra.json'), encoding='utf-8'))
+n_extra = 0
+for cid, code in extra.items():
+    try:
+        ce = get(f"{API}/en/cards/{cid}")
+        try: ci = get(f"{API}/it/cards/{cid}")
+        except Exception: ci = None
+        sid = cid[:cid.rindex('-')]
+        n_extra += add(ce, ci, code, sid)
+    except Exception as e: print('extra non trovata', cid, e)
+print('extra manuali', n_extra)
 print('alternate art', n_alt, 'gallery', n_tg, 'non agganciate', len(unmatched))
 for u in unmatched[:15]: print('  ', u)
 used = {r[5] for r in out}
