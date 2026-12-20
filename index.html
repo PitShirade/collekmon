@@ -211,6 +211,10 @@ function load() {
 }
 function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
 
+/* Pokémon già posseduti (elenco iniziale): applicato una sola volta, poi gestisci tu le spunte */
+const SEED = [1,5,25,30,40,44,52,78,87,103,118,128,131,138,145,151,163,169,181,183,193,197,208,225,231,235,249,262,267,269,272,284,292,308,309,310,321,322,329,334,338,344,351,354,366,382,393,396,406,411,417,425,442,452,458,460,461,466,476,478,479,489,494,505,551,559,576,579,595,609,615,618,656,657,663,677,700,701,702,704,719,730,745,753,766,769,773,774,784,808,813,835,845,862,877,889,893,895,900,905,915,917,918,921,925,934,935,945,958,964,968,983,985,1017,1019,1025];
+if (S.seed !== 1) { SEED.forEach(i => S.dex[i] = 1); S.seed = 1; save(); }
+
 /* ---------- utilità carta ---------- */
 const baseName = n => n.replace(/[\s-]+(ex|EX|V|VMAX|VSTAR|V-UNION|GX)$/, '').trim();
 const nameRe = q => new RegExp('(^|[^\\p{L}\\p{N}])' + escRe(q.trim()) + '($|[^\\p{L}\\p{N}])', 'iu');
