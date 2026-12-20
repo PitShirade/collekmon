@@ -1,8 +1,8 @@
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SHELL = 'collekmon-shell-' + VERSION;
 const IMGS = 'collekmon-img-' + VERSION;
 const RUNTIME = 'collekmon-runtime';
-const CORE = ['./', './index.html', './manifest.webmanifest', './data/catalog.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png'];
+const CORE = ['./', './index.html', './manifest.webmanifest', './data/catalog.json', './data/pokedex.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {

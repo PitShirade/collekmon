@@ -103,6 +103,19 @@ input:focus,select:focus{border-color:var(--accent)}
 .panel{background:var(--surface);border-radius:14px;padding:14px;margin-bottom:12px}
 .panel h3{margin:0 0 4px;font-size:16px}.panel p{margin:0 0 12px;color:var(--muted);font-size:13px}
 .panel .row{flex-wrap:wrap}
+.dhead{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 8px}
+.dhead b{font-size:22px}.dhead span{color:var(--muted);font-size:13px}
+.bar{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:0 0 12px}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .25s}
+.dex{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:12px;padding:6px 10px;margin-bottom:6px;cursor:pointer}
+.dex.on{background:#173a2e}
+.dex img{width:48px;height:48px;image-rendering:pixelated;flex:none}
+.dex .nm{flex:1;min-width:0}.dex .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dex .nm small{color:var(--muted)}
+.dex .go{background:var(--surface2);border:0;color:var(--text);border-radius:9px;padding:6px 9px;font:inherit;font-size:12px;cursor:pointer;flex:none}
+.dex .tick{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none;color:#06241a}
+.dex .tick svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.dex.on .tick{background:var(--ok);border-color:var(--ok)}.dex.on .tick svg{opacity:1}
 .credit{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </style>
 </head>
@@ -134,6 +147,16 @@ input:focus,select:focus{border-color:var(--accent)}
     <div id="e-res"></div>
   </section>
 
+  <!-- POKEDEX -->
+  <section class="view" id="v-dex">
+    <div class="dhead"><b id="d-count">0 / 0</b><span id="d-pct"></span></div>
+    <div class="bar"><i id="d-bar"></i></div>
+    <input type="search" id="d-q" placeholder="Cerca nome o numero…" autocomplete="off">
+    <div class="seg" id="d-sort"><button data-s="num" class="on">N° Pokédex</button><button data-s="az">A–Z</button></div>
+    <div class="seg" id="d-filt"><button data-f="all" class="on">Tutti</button><button data-f="have">Ce li ho</button><button data-f="miss">Mancano</button></div>
+    <div id="d-list"></div>
+  </section>
+
   <!-- ALTRO -->
   <section class="view" id="v-set">
     <div class="panel">
@@ -152,7 +175,7 @@ input:focus,select:focus{border-color:var(--accent)}
     </div>
     <div class="panel">
       <h3>Azzera collezione</h3>
-      <p>Elimina tutte le carte e i Pokémon seguiti da questo dispositivo.</p>
+      <p>Elimina tutte le carte, la spunta dei Pokémon e i Pokémon seguiti da questo dispositivo.</p>
       <button class="btn danger" id="o-reset">Elimina tutto</button>
     </div>
     <div class="credit">AR = Illustration Rare · SAR = Special Illustration Rare<br>Catalogo e immagini da TCGdex (tcgdex.dev), inclusi nell'app: funziona senza internet</div>
@@ -162,6 +185,7 @@ input:focus,select:focus{border-color:var(--accent)}
 <nav>
   <button data-v="col" class="on"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="13" height="18" rx="2"/><path d="M8 7h5M20 7v13a1 1 0 0 1-1 1"/></svg>Collezione</button>
   <button data-v="exp"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Esplora</button>
+  <button data-v="dex"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h6M15 12h6"/><circle cx="12" cy="12" r="3"/></svg>Pokédex</button>
   <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Altro</button>
 </nav>
 
@@ -182,7 +206,7 @@ const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /* ---------- stato salvato ---------- */
 let S = load();
 function load() {
-  const d = { cards: {}, follow: [], lang: 'it' };
+  const d = { cards: {}, follow: [], dex: {}, lang: 'it' };
   try { return Object.assign(d, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { return d; }
 }
 function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
@@ -313,6 +337,44 @@ async function search(name) {
   E.loading = false; renderExp();
 }
 
+/* ---------- vista: pokédex ---------- */
+let DEX = null;
+const D = { q: '', sort: 'num', f: 'all' };
+async function getDex() {
+  if (!DEX) DEX = (await (await fetch('data/pokedex.json')).json()).map(([id, en, it, n]) => ({ id, en, it, n }));
+  return DEX;
+}
+const dname = d => (S.lang === 'it' && d.it) || d.en;
+async function renderDex() {
+  let list;
+  try { list = await getDex(); } catch { $('#d-list').innerHTML = '<div class="empty"><b>Errore</b>Elenco non caricato. Riapri l\'app.</div>'; return; }
+  const have = list.filter(d => S.dex[d.id]).length;
+  $('#d-count').textContent = have + ' / ' + list.length;
+  $('#d-pct').textContent = Math.round(have / list.length * 100) + '%';
+  $('#d-bar').style.width = (have / list.length * 100) + '%';
+  const q = D.q.trim().toLowerCase().replace(/^#/, '');
+  let v = list.filter(d => (D.f === 'all' || (D.f === 'have') === !!S.dex[d.id]) &&
+    (!q || d.en.toLowerCase().includes(q) || d.it.toLowerCase().includes(q) || String(d.id) === q || String(d.id).padStart(4, '0').includes(q)));
+  if (D.sort === 'az') v = [...v].sort((a, b) => dname(a).localeCompare(dname(b), S.lang));
+  $('#d-list').innerHTML = v.length ? v.map(d => `<div class="dex ${S.dex[d.id] ? 'on' : ''}" data-dex="${d.id}">
+    <img loading="lazy" src="img/dex/${d.id}.png" alt="">
+    <div class="nm"><b>${esc(dname(d))}</b><small>#${String(d.id).padStart(4, '0')}${d.n ? ' · ' + d.n + ' AR/SAR' : ''}</small></div>
+    ${d.n ? `<button class="go" data-go="${d.id}">Carte</button>` : ''}
+    <div class="tick">${CHECK}</div></div>`).join('')
+    : '<div class="empty"><b>Nessun Pokémon</b>Cambia ricerca o filtro.</div>';
+}
+function toggleDex(id) {
+  if (S.dex[id]) delete S.dex[id]; else S.dex[id] = 1;
+  save();
+  const row = document.querySelector(`[data-dex="${id}"]`);
+  if (D.f === 'all' && row) {
+    row.classList.toggle('on', !!S.dex[id]);
+    const have = Object.keys(S.dex).length, n = DEX.length;
+    $('#d-count').textContent = have + ' / ' + n; $('#d-pct').textContent = Math.round(have / n * 100) + '%';
+    $('#d-bar').style.width = (have / n * 100) + '%';
+  } else { const y = $('#main').scrollTop; renderDex().then(() => $('#main').scrollTop = y); }
+}
+
 /* ---------- modale carta ---------- */
 function openCard(id) {
   const c = findCard(id); if (!c) return;
@@ -339,6 +401,14 @@ function renderExpKeepScroll() { const m = $('#main'), y = m.scrollTop; renderEx
 
 document.addEventListener('click', e => {
   const t = e.target;
+  const go = t.closest('[data-go]');
+  if (go) {
+    e.stopPropagation();
+    const d = DEX.find(x => x.id == go.dataset.go);
+    document.querySelector('nav button[data-v=exp]').click(); search(d.en); return;
+  }
+  const dx = t.closest('[data-dex]');
+  if (dx) { toggleDex(dx.dataset.dex); return; }
   const own = t.closest('[data-own]');
   if (own) { e.stopPropagation(); const c = findCard(own.dataset.own); if (c) toggleOwn(c); return; }
   const mo = t.closest('[data-mown]');
@@ -356,7 +426,11 @@ document.addEventListener('click', e => {
   if (t.closest('#e-retry')) { search(E.q); return; }
   const seg = t.closest('.seg button');
   if (seg) {
-    if (seg.parentElement.id === 'c-seg') { C.f = seg.dataset.f; seg.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === seg)); renderCol(); }
+    if (seg.parentElement.id === 'd-sort' || seg.parentElement.id === 'd-filt') {
+      if (seg.dataset.s) D.sort = seg.dataset.s; else D.f = seg.dataset.f;
+      seg.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === seg));
+      renderDex(); $('#main').scrollTop = 0;
+    } else if (seg.parentElement.id === 'c-seg') { C.f = seg.dataset.f; seg.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === seg)); renderCol(); }
     else { E.f = seg.dataset.f; renderExp(); }
     return;
   }
@@ -366,6 +440,7 @@ document.addEventListener('click', e => {
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + nav.dataset.v));
     $('#main').scrollTop = 0;
     if (nav.dataset.v === 'exp') renderExp();
+    if (nav.dataset.v === 'dex') renderDex();
   }
 });
 document.addEventListener('change', e => {
@@ -373,13 +448,14 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 $('#e-form').addEventListener('submit', e => { e.preventDefault(); search($('#e-q').value); });
+$('#d-q').addEventListener('input', e => { D.q = e.target.value; renderDex(); });
 $('#c-q').addEventListener('input', e => { C.q = e.target.value; renderCol(); });
 
 /* impostazioni */
 $('#o-lang').value = S.lang;
-$('#o-lang').addEventListener('change', e => { S.lang = e.target.value; save(); refresh(); });
+$('#o-lang').addEventListener('change', e => { S.lang = e.target.value; save(); refresh(); renderDex(); });
 $('#o-exp').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify({ app: 'collekmon', v: 1, cards: S.cards, follow: S.follow }, null, 1)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ app: 'collekmon', v: 1, cards: S.cards, follow: S.follow, dex: S.dex }, null, 1)], { type: 'application/json' });
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'collekmon-backup.json' });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   toast('Backup esportato');
@@ -392,13 +468,14 @@ $('#o-file').addEventListener('change', async e => {
     if (d.app !== 'collekmon' || typeof d.cards !== 'object') throw 0;
     let n = 0;
     for (const [id, c] of Object.entries(d.cards)) if (!S.cards[id] && c && c.id && c.name && RAR[c.rar]) { S.cards[id] = c; n++; }
+    for (const k of Object.keys(d.dex || {})) if (/^\d+$/.test(k)) S.dex[k] = 1;
     (d.follow || []).forEach(x => { if (typeof x === 'string' && !S.follow.includes(x)) S.follow.push(x); });
     save(); refresh(); renderChips(); toast(n + ' carte importate');
   } catch { toast('File di backup non valido'); }
 });
 $('#o-reset').addEventListener('click', () => {
   if (!confirm('Eliminare tutta la collezione da questo dispositivo? Non si può annullare.')) return;
-  S.cards = {}; S.follow = []; save(); refresh(); renderChips(); toast('Collezione azzerata');
+  S.cards = {}; S.follow = []; S.dex = {}; save(); refresh(); renderChips(); renderDex(); toast('Collezione azzerata');
 });
 
 getCatalog().catch(() => {}); renderCol(); renderExp();
