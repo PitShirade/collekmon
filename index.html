@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CollekMON">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>CollekMON</title>
+<style>
+:root{
+  --bg:#0f1117;--surface:#1a1d29;--surface2:#242838;--line:#2e3347;
+  --text:#eef0f6;--muted:#8d93a8;--accent:#ff5a5f;--ok:#3ddc97;
+  --ar:#3aa6ff;--sar:#f5b700;
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+header{padding:calc(12px + var(--safe-t)) 16px 10px;background:var(--bg);border-bottom:1px solid var(--line);
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+header h1{margin:0;font-size:20px;letter-spacing:.3px}
+header h1 span{color:var(--accent)}
+header small{color:var(--muted)}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 24px}
+.view{display:none}.view.on{display:block}
+nav{display:flex;background:var(--surface);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+nav button{flex:1;background:none;border:0;color:var(--muted);padding:9px 4px 8px;font:inherit;font-size:12px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--accent)}
+
+input[type=search],input[type=text],select{width:100%;background:var(--surface);color:var(--text);border:1px solid var(--line);
+  border-radius:12px;padding:12px 14px;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--accent)}
+.row{display:flex;gap:8px;align-items:center}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--surface2);color:var(--text)}
+.btn.danger{background:#3a1f26;color:#ff8d92}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.5}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--surface);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--muted)}
+.stat.ar b{color:var(--ar)}.stat.sar b{color:var(--sar)}
+
+.seg{display:flex;background:var(--surface);border-radius:12px;padding:3px;gap:3px;margin:10px 0}
+.seg button{flex:1;background:none;border:0;color:var(--muted);padding:8px;border-radius:9px;font:inherit;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--surface2);color:var(--text);font-weight:600}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:999px;
+  padding:7px 13px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip i{font-style:normal;color:var(--muted);margin-left:5px}
+.label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px;margin:14px 2px 2px}
+
+.ghead{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 8px}
+.ghead h2{margin:0;font-size:17px}.ghead span{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.card{position:relative;cursor:pointer}
+.card .im{position:relative;aspect-ratio:5/7;background:var(--surface);border-radius:8px;overflow:hidden}
+.card img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .2s}
+.card.miss img{opacity:.45;filter:grayscale(.6)}
+.card .ph{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:12px;text-align:center;padding:6px}
+.badge{position:absolute;top:5px;left:5px;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;color:#0b0d12;letter-spacing:.4px}
+.badge.AR{background:var(--ar)}.badge.SAR{background:var(--sar)}
+.own{position:absolute;right:5px;bottom:5px;width:30px;height:30px;border-radius:50%;border:2px solid #fff8;
+  background:#0009;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.own svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.own.on{background:var(--ok);border-color:#fff;color:#06241a}.own.on svg{opacity:1}
+.cap{font-size:11px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.empty{text-align:center;color:var(--muted);padding:38px 20px}
+.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:6px}
+.spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;margin:34px auto;animation:r .8s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+.rhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
+.rhead h2{margin:0;font-size:19px}.rhead p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.star{background:var(--surface);border:1px solid var(--line);color:var(--muted);border-radius:12px;width:44px;height:44px;cursor:pointer;flex:none;padding:0}
+.star svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round}
+.star.on{color:var(--sar);border-color:var(--sar)}.star.on svg{fill:var(--sar)}
+.chk{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin:4px 2px 10px}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+
+.modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+.modal.on{display:flex}
+.sheet{background:var(--surface);border-radius:18px;max-width:420px;width:100%;max-height:100%;overflow-y:auto;padding:14px}
+.sheet img{width:100%;border-radius:12px;display:block;background:var(--surface2);aspect-ratio:5/7;object-fit:cover}
+.sheet h3{margin:12px 0 2px;font-size:19px}
+.sheet p{margin:0 0 12px;color:var(--muted)}
+.sheet .row .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(76px + var(--safe-b));transform:translateX(-50%);background:var(--surface2);border:1px solid var(--line);
+  padding:10px 16px;border-radius:999px;font-size:14px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+.toast.on{opacity:1}
+.panel{background:var(--surface);border-radius:14px;padding:14px;margin-bottom:12px}
+.panel h3{margin:0 0 4px;font-size:16px}.panel p{margin:0 0 12px;color:var(--muted);font-size:13px}
+.panel .row{flex-wrap:wrap}
+.credit{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<header><h1>Collek<span>MON</span></h1><small id="hsub"></small></header>
+
+<main id="main">
+  <!-- COLLEZIONE -->
+  <section class="view on" id="v-col">
+    <div class="stats">
+      <div class="stat"><b id="s-tot">0</b><span>Totali</span></div>
+      <div class="stat ar"><b id="s-ar">0</b><span>AR</span></div>
+      <div class="stat sar"><b id="s-sar">0</b><span>SAR</span></div>
+    </div>
+    <input type="search" id="c-q" placeholder="Cerca nella tua collezione…" autocomplete="off">
+    <div class="seg" id="c-seg">
+      <button data-f="all" class="on">Tutte</button><button data-f="AR">AR</button><button data-f="SAR">SAR</button>
+    </div>
+    <div id="c-list"></div>
+  </section>
+
+  <!-- ESPLORA -->
+  <section class="view" id="v-exp">
+    <form class="row" id="e-form">
+      <input type="search" id="e-q" placeholder="Nome Pokémon (es. Pikachu)" autocomplete="off" autocapitalize="words" enterkeyhint="search">
+      <button class="btn" type="submit">Cerca</button>
+    </form>
+    <div class="chips" id="e-chips"></div>
+    <div id="e-res"></div>
+  </section>
+
+  <!-- ALTRO -->
+  <section class="view" id="v-set">
+    <div class="panel">
+      <h3>Lingua delle immagini</h3>
+      <p>Se una carta non esiste in italiano viene mostrata in inglese. L'ingrandimento usa internet se disponibile, altrimenti l'immagine salvata.</p>
+      <select id="o-lang"><option value="it">Italiano</option><option value="en">English</option></select>
+    </div>
+    <div class="panel">
+      <h3>Backup collezione</h3>
+      <p>I dati sono salvati solo su questo telefono. Se cancelli i dati del browser li perdi: fai ogni tanto un backup.</p>
+      <div class="row">
+        <button class="btn sec" id="o-exp">Esporta</button>
+        <button class="btn sec" id="o-imp">Importa</button>
+        <input type="file" id="o-file" accept="application/json,.json" hidden>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Azzera collezione</h3>
+      <p>Elimina tutte le carte e i Pokémon seguiti da questo dispositivo.</p>
+      <button class="btn danger" id="o-reset">Elimina tutto</button>
+    </div>
+    <div class="credit">AR = Illustration Rare · SAR = Special Illustration Rare<br>Catalogo e immagini da TCGdex (tcgdex.dev), inclusi nell'app: funziona senza internet</div>
+  </section>
+</main>
+
+<nav>
+  <button data-v="col" class="on"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="13" height="18" rx="2"/><path d="M8 7h5M20 7v13a1 1 0 0 1-1 1"/></svg>Collezione</button>
+  <button data-v="exp"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Esplora</button>
+  <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Altro</button>
+</nav>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const KEY = 'collekmon.v1';
+const RAR = { AR: 1, SAR: 1 };
+const RAR_FULL = { AR: 'Illustration Rare', SAR: 'Special Illustration Rare' };
+const POPULAR = ['Pikachu','Charizard','Eevee','Mew','Gengar','Umbreon','Rayquaza','Lucario','Snorlax','Mimikyu'];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/* ---------- stato salvato ---------- */
+let S = load();
+function load() {
+  const d = { cards: {}, follow: [], lang: 'it' };
+  try { return Object.assign(d, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { return d; }
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+
+/* ---------- utilità carta ---------- */
+const baseName = n => n.replace(/[\s-]+(ex|EX|V|VMAX|VSTAR|V-UNION|GX)$/, '').trim();
+const nameRe = q => new RegExp('(^|[^\\p{L}\\p{N}])' + escRe(q.trim()) + '($|[^\\p{L}\\p{N}])', 'iu');
+const loc = (c, lang) => `img/${lang}/${c.id}.webp`;
+function imgSrc(c, q = 'low') {
+  if (q === 'high' && c.path) return `https://assets.tcgdex.net/${S.lang}/${c.path}/high.webp`;
+  return loc(c, S.lang);
+}
+const imgAlts = (c, q) => [...(q === 'high' ? [loc(c, S.lang)] : []), ...(S.lang !== 'en' ? [loc(c, 'en')] : [])].join('|');
+function imgFail(el) {
+  const alts = (el.dataset.alts || '').split('|').filter(Boolean);
+  if (alts.length) { el.dataset.alts = alts.slice(1).join('|'); el.src = alts[0]; return; }
+  el.replaceWith(Object.assign(document.createElement('div'), { className: 'ph', textContent: 'Immagine non disponibile' }));
+}
+const cname = c => (S.lang === 'it' && c.nameIt) || c.name;
+const owned = id => !!S.cards[id];
+const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+function cardHTML(c, dim) {
+  const img = `<img loading="lazy" decoding="async" src="${imgSrc(c)}" data-alts="${imgAlts(c)}" alt="${esc(cname(c))}" onerror="imgFail(this)">`;
+  const o = owned(c.id);
+  return `<div class="card ${dim && !o ? 'miss' : ''}" data-id="${esc(c.id)}">
+    <div class="im">${img}<span class="badge ${c.rar}">${c.rar}</span>
+    <button class="own ${o ? 'on' : ''}" data-own="${esc(c.id)}" aria-label="Ce l'ho">${CHECK}</button></div>
+    <div class="cap">${esc(c.set)} · ${esc(c.num)}</div></div>`;
+}
+
+/* ---------- catalogo offline (data/catalog.json) ---------- */
+let CAT = null;
+async function getCatalog() {
+  if (CAT) return CAT;
+  const d = await (await fetch('data/catalog.json')).json();
+  CAT = d.cards.map(([id, name, nameIt, rar, num, sid, path]) => {
+    const st = d.sets[sid];
+    return { id, name, nameIt, rar, num, path, set: st ? st[0] : sid, order: st ? st[1] : -1 };
+  }).sort((a, b) => b.order - a.order || String(a.num).localeCompare(String(b.num), undefined, { numeric: true }));
+  return CAT;
+}
+const matchName = (c, re) => re.test(c.name) || re.test(c.nameIt || '');
+
+/* ---------- azioni ---------- */
+function toast(t) {
+  const el = $('#toast'); el.textContent = t; el.classList.add('on');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800);
+}
+function toggleOwn(c) {
+  if (S.cards[c.id]) { delete S.cards[c.id]; toast('Rimossa dalla collezione'); }
+  else {
+    S.cards[c.id] = { id: c.id, name: c.name, nameIt: c.nameIt, rar: c.rar, set: c.set, order: c.order, num: c.num, path: c.path, t: Date.now() };
+    toast('Aggiunta: ' + cname(c) + ' (' + c.rar + ')');
+  }
+  save(); refresh();
+}
+const findCard = id => S.cards[id] || (E.cards.find(c => c.id === id));
+
+/* ---------- vista: collezione ---------- */
+const C = { q: '', f: 'all' };
+function renderCol() {
+  const all = Object.values(S.cards);
+  $('#s-tot').textContent = all.length;
+  $('#s-ar').textContent = all.filter(c => c.rar === 'AR').length;
+  $('#s-sar').textContent = all.filter(c => c.rar === 'SAR').length;
+  $('#hsub').textContent = all.length ? all.length + (all.length === 1 ? ' carta' : ' carte') : '';
+  const q = C.q.trim().toLowerCase();
+  const list = all.filter(c => (C.f === 'all' || c.rar === C.f) && (!q || (c.name + ' ' + (c.nameIt || '') + ' ' + c.set).toLowerCase().includes(q)));
+  const box = $('#c-list');
+  if (!all.length) {
+    box.innerHTML = '<div class="empty"><b>Nessuna carta ancora</b>Vai su <em>Esplora</em>, cerca un Pokémon e tocca il segno di spunta sulle AR/SAR che possiedi.</div>';
+    return;
+  }
+  if (!list.length) { box.innerHTML = '<div class="empty"><b>Nessun risultato</b>Prova con un altro filtro.</div>'; return; }
+  const groups = {};
+  list.forEach(c => (groups[baseName(cname(c))] ||= []).push(c));
+  box.innerHTML = Object.keys(groups).sort((a, b) => a.localeCompare(b)).map(g => {
+    const cs = groups[g].sort((a, b) => b.order - a.order);
+    return `<div class="ghead"><h2>${esc(g)}</h2><span>${cs.length}</span></div><div class="grid">${cs.map(c => cardHTML(c)).join('')}</div>`;
+  }).join('');
+}
+
+/* ---------- vista: esplora ---------- */
+const E = { q: '', re: null, cards: [], f: 'all', similar: false, loading: false, err: '' };
+function ownedCount(name) { const re = nameRe(name); return Object.values(S.cards).filter(c => matchName(c, re)).length; }
+function renderChips() {
+  const items = S.follow.length ? S.follow : POPULAR;
+  $('#e-chips').innerHTML = (S.follow.length ? '' : '') + items.map(n =>
+    `<button class="chip" data-chip="${esc(n)}">${S.follow.length ? '★ ' : ''}${esc(n)}${S.follow.length ? `<i>${ownedCount(n)}</i>` : ''}</button>`).join('');
+}
+function renderExp() {
+  renderChips();
+  const box = $('#e-res');
+  if (E.loading) { box.innerHTML = '<div class="spin"></div>'; return; }
+  if (E.err) { box.innerHTML = `<div class="empty"><b>Errore</b>${esc(E.err)}<br><br><button class="btn sec sm" id="e-retry">Riprova</button></div>`; return; }
+  if (!E.q) {
+    box.innerHTML = `<div class="empty"><b>Cerca un Pokémon</b>Vedrai tutte le sue carte AR e SAR, con i set in cui sono uscite.${S.follow.length ? '' : '<br>Tocca un nome qui sopra per iniziare.'}</div>`;
+    return;
+  }
+  const base = E.similar ? E.cards : E.cards.filter(c => matchName(c, E.re));
+  const list = base.filter(c => E.f === 'all' || c.rar === E.f);
+  const nOwn = base.filter(c => owned(c.id)).length;
+  const fol = S.follow.some(n => n.toLowerCase() === E.q.toLowerCase());
+  let h = `<div class="rhead"><div><h2>${esc(E.q)}</h2><p>${base.length} carte · ${nOwn} possedute</p></div>
+    <button class="star ${fol ? 'on' : ''}" id="e-star" aria-label="Segui">
+    <svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button></div>
+    <div class="seg" id="e-seg">${[['all','Tutte'],['AR','AR'],['SAR','SAR']].map(([k, l]) => `<button data-f="${k}" class="${E.f === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <label class="chk"><input type="checkbox" id="e-sim" ${E.similar ? 'checked' : ''}>Mostra anche nomi simili (es. Mew → Mewtwo)</label>`;
+  if (!list.length) {
+    h += `<div class="empty"><b>Nessuna carta trovata</b>${base.length ? 'Cambia filtro.' : 'Controlla il nome oppure attiva i nomi simili.'}</div>`;
+  } else {
+    h += `<div class="grid">${list.map(c => cardHTML(c, true)).join('')}</div>`;
+  }
+  box.innerHTML = h;
+}
+async function search(name) {
+  name = name.trim();
+  if (!name) return;
+  name = name.charAt(0).toUpperCase() + name.slice(1);
+  Object.assign(E, { q: name, re: nameRe(name), cards: [], f: 'all', loading: true, err: '' });
+  $('#e-q').value = name; $('#e-q').blur();
+  renderExp();
+  try { const all = await getCatalog();
+    const re = E.re, sim = new RegExp(escRe(name), 'i');
+    E.cards = all.filter(c => sim.test(c.name) || sim.test(c.nameIt || '')); }
+  catch (e) { E.err = 'Catalogo non caricato. Riapri l\'app.'; }
+  E.loading = false; renderExp();
+}
+
+/* ---------- modale carta ---------- */
+function openCard(id) {
+  const c = findCard(id); if (!c) return;
+  const o = owned(id);
+  $('#sheet').innerHTML = `<img src="${imgSrc(c, 'high')}" data-alts="${imgAlts(c, 'high')}" alt="${esc(cname(c))}" onerror="imgFail(this)">
+    <h3>${esc(cname(c))}</h3>
+    <p><span class="badge ${c.rar}" style="position:static">${c.rar}</span> ${RAR_FULL[c.rar]}<br>${esc(c.set)} · n° ${esc(c.num)}</p>
+    <div class="row"><button class="btn ${o ? 'danger' : ''}" data-mown="${esc(id)}">${o ? 'Rimuovi dalla collezione' : 'Ce l\'ho!'}</button>
+    <button class="btn sec" data-close>Chiudi</button></div>`;
+  $('#modal').classList.add('on');
+}
+const closeModal = () => $('#modal').classList.remove('on');
+
+/* ---------- eventi ---------- */
+function refresh() {
+  renderCol();
+  if ($('#v-exp').classList.contains('on') || E.q) renderExpKeepScroll();
+  if ($('#modal').classList.contains('on')) {
+    const id = ($('#sheet').querySelector('[data-mown]') || {}).dataset?.mown;
+    if (id && findCard(id)) openCard(id); else closeModal();
+  }
+}
+function renderExpKeepScroll() { const m = $('#main'), y = m.scrollTop; renderExp(); m.scrollTop = y; }
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  const own = t.closest('[data-own]');
+  if (own) { e.stopPropagation(); const c = findCard(own.dataset.own); if (c) toggleOwn(c); return; }
+  const mo = t.closest('[data-mown]');
+  if (mo) { const c = findCard(mo.dataset.mown); if (c) toggleOwn(c); return; }
+  if (t.closest('[data-close]') || t.id === 'modal') { closeModal(); return; }
+  const card = t.closest('.card');
+  if (card) { openCard(card.dataset.id); return; }
+  const chip = t.closest('[data-chip]');
+  if (chip) { search(chip.dataset.chip); return; }
+  if (t.closest('#e-star')) {
+    const i = S.follow.findIndex(n => n.toLowerCase() === E.q.toLowerCase());
+    if (i >= 0) { S.follow.splice(i, 1); toast('Non segui più ' + E.q); } else { S.follow.push(E.q); toast('Ora segui ' + E.q); }
+    save(); renderExp(); return;
+  }
+  if (t.closest('#e-retry')) { search(E.q); return; }
+  const seg = t.closest('.seg button');
+  if (seg) {
+    if (seg.parentElement.id === 'c-seg') { C.f = seg.dataset.f; seg.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === seg)); renderCol(); }
+    else { E.f = seg.dataset.f; renderExp(); }
+    return;
+  }
+  const nav = t.closest('nav button');
+  if (nav) {
+    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b === nav));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + nav.dataset.v));
+    $('#main').scrollTop = 0;
+    if (nav.dataset.v === 'exp') renderExp();
+  }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'e-sim') { E.similar = e.target.checked; renderExp(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+$('#e-form').addEventListener('submit', e => { e.preventDefault(); search($('#e-q').value); });
+$('#c-q').addEventListener('input', e => { C.q = e.target.value; renderCol(); });
+
+/* impostazioni */
+$('#o-lang').value = S.lang;
+$('#o-lang').addEventListener('change', e => { S.lang = e.target.value; save(); refresh(); });
+$('#o-exp').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify({ app: 'collekmon', v: 1, cards: S.cards, follow: S.follow }, null, 1)], { type: 'application/json' });
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'collekmon-backup.json' });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('Backup esportato');
+});
+$('#o-imp').addEventListener('click', () => $('#o-file').click());
+$('#o-file').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.app !== 'collekmon' || typeof d.cards !== 'object') throw 0;
+    let n = 0;
+    for (const [id, c] of Object.entries(d.cards)) if (!S.cards[id] && c && c.id && c.name && RAR[c.rar]) { S.cards[id] = c; n++; }
+    (d.follow || []).forEach(x => { if (typeof x === 'string' && !S.follow.includes(x)) S.follow.push(x); });
+    save(); refresh(); renderChips(); toast(n + ' carte importate');
+  } catch { toast('File di backup non valido'); }
+});
+$('#o-reset').addEventListener('click', () => {
+  if (!confirm('Eliminare tutta la collezione da questo dispositivo? Non si può annullare.')) return;
+  S.cards = {}; S.follow = []; save(); refresh(); renderChips(); toast('Collezione azzerata');
+});
+
+getCatalog().catch(() => {}); renderCol(); renderExp();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
