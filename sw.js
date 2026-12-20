@@ -1,4 +1,4 @@
-const VERSION = 'v4';
+const VERSION = 'v5';
 const SHELL = 'collekmon-shell-' + VERSION;
 const IMGS = 'collekmon-img-' + VERSION;
 const RUNTIME = 'collekmon-runtime';

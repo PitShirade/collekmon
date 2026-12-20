@@ -46,11 +46,6 @@ input:focus,select:focus{border-color:var(--accent)}
 .btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}
 .btn:disabled{opacity:.5}
 
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.stat{background:var(--surface);border-radius:12px;padding:10px;text-align:center}
-.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--muted)}
-.stat.ar b{color:var(--ar)}.stat.sar b{color:var(--sar)}
-
 .seg{display:flex;background:var(--surface);border-radius:12px;padding:3px;gap:3px;margin:10px 0}
 .seg button{flex:1;background:none;border:0;color:var(--muted);padding:8px;border-radius:9px;font:inherit;font-size:13px;cursor:pointer}
 .seg button.on{background:var(--surface2);color:var(--text);font-weight:600}
@@ -68,14 +63,9 @@ input:focus,select:focus{border-color:var(--accent)}
 .card{position:relative;cursor:pointer}
 .card .im{position:relative;aspect-ratio:5/7;background:var(--surface);border-radius:8px;overflow:hidden}
 .card img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .2s}
-.card.miss img{opacity:.45;filter:grayscale(.6)}
 .card .ph{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:12px;text-align:center;padding:6px}
 .badge{position:absolute;top:5px;left:5px;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;color:#0b0d12;letter-spacing:.4px}
-.badge.AR{background:var(--ar)}.badge.SAR{background:var(--sar)}
-.own{position:absolute;right:5px;bottom:5px;width:30px;height:30px;border-radius:50%;border:2px solid #fff8;
-  background:#0009;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-.own svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
-.own.on{background:var(--ok);border-color:#fff;color:#06241a}.own.on svg{opacity:1}
+.badge.AR{background:var(--ar)}.badge.SAR{background:var(--sar)}.badge.ALT{background:#ff7ad9}.badge.TG{background:#7be3b0}
 .cap{font-size:11px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .empty{text-align:center;color:var(--muted);padding:38px 20px}
@@ -120,25 +110,11 @@ input:focus,select:focus{border-color:var(--accent)}
 </style>
 </head>
 <body>
-<header><h1>Collek<span>MON</span></h1><small id="hsub"></small></header>
+<header><h1>Collek<span>MON</span></h1></header>
 
 <main id="main">
-  <!-- COLLEZIONE -->
-  <section class="view on" id="v-col">
-    <div class="stats">
-      <div class="stat"><b id="s-tot">0</b><span>Totali</span></div>
-      <div class="stat ar"><b id="s-ar">0</b><span>AR</span></div>
-      <div class="stat sar"><b id="s-sar">0</b><span>SAR</span></div>
-    </div>
-    <input type="search" id="c-q" placeholder="Cerca nella tua collezione…" autocomplete="off">
-    <div class="seg" id="c-seg">
-      <button data-f="all" class="on">Tutte</button><button data-f="AR">AR</button><button data-f="SAR">SAR</button>
-    </div>
-    <div id="c-list"></div>
-  </section>
-
   <!-- ESPLORA -->
-  <section class="view" id="v-exp">
+  <section class="view on" id="v-exp">
     <form class="row" id="e-form">
       <input type="search" id="e-q" placeholder="Nome Pokémon (es. Pikachu)" autocomplete="off" autocapitalize="words" enterkeyhint="search">
       <button class="btn" type="submit">Cerca</button>
@@ -165,8 +141,8 @@ input:focus,select:focus{border-color:var(--accent)}
       <select id="o-lang"><option value="it">Italiano</option><option value="en">English</option></select>
     </div>
     <div class="panel">
-      <h3>Backup collezione</h3>
-      <p>I dati sono salvati solo su questo telefono. Se cancelli i dati del browser li perdi: fai ogni tanto un backup.</p>
+      <h3>Backup Pokédex</h3>
+      <p>Le spunte sono salvate solo su questo telefono. Se cancelli i dati del browser le perdi: fai ogni tanto un backup.</p>
       <div class="row">
         <button class="btn sec" id="o-exp">Esporta</button>
         <button class="btn sec" id="o-imp">Importa</button>
@@ -174,17 +150,16 @@ input:focus,select:focus{border-color:var(--accent)}
       </div>
     </div>
     <div class="panel">
-      <h3>Azzera collezione</h3>
-      <p>Elimina tutte le carte, la spunta dei Pokémon e i Pokémon seguiti da questo dispositivo.</p>
+      <h3>Azzera Pokédex</h3>
+      <p>Toglie tutte le spunte del Pokédex e i Pokémon seguiti da questo dispositivo.</p>
       <button class="btn danger" id="o-reset">Elimina tutto</button>
     </div>
-    <div class="credit">AR = Illustration Rare · SAR = Special Illustration Rare<br>Catalogo e immagini da TCGdex (tcgdex.dev), inclusi nell'app: funziona senza internet</div>
+    <div class="credit">AR = Illustration Rare · SAR = Special Illustration Rare<br>ALT = Alternate Art (V/VMAX/GX) · TG = Trainer / Galarian Gallery<br>Catalogo e immagini da TCGdex (tcgdex.dev), inclusi nell'app: funziona senza internet</div>
   </section>
 </main>
 
 <nav>
-  <button data-v="col" class="on"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="13" height="18" rx="2"/><path d="M8 7h5M20 7v13a1 1 0 0 1-1 1"/></svg>Collezione</button>
-  <button data-v="exp"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Esplora</button>
+  <button data-v="exp" class="on"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Esplora</button>
   <button data-v="dex"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h6M15 12h6"/><circle cx="12" cy="12" r="3"/></svg>Pokédex</button>
   <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Altro</button>
 </nav>
@@ -195,8 +170,7 @@ input:focus,select:focus{border-color:var(--accent)}
 <script>
 'use strict';
 const KEY = 'collekmon.v1';
-const RAR = { AR: 1, SAR: 1 };
-const RAR_FULL = { AR: 'Illustration Rare', SAR: 'Special Illustration Rare' };
+const RAR_FULL = { AR: 'Illustration Rare', SAR: 'Special Illustration Rare', ALT: 'Alternate Art', TG: 'Trainer / Galarian Gallery' };
 const POPULAR = ['Pikachu','Charizard','Eevee','Mew','Gengar','Umbreon','Rayquaza','Lucario','Snorlax','Mimikyu'];
 
 const $ = s => document.querySelector(s);
@@ -230,15 +204,13 @@ function imgFail(el) {
   el.replaceWith(Object.assign(document.createElement('div'), { className: 'ph', textContent: 'Immagine non disponibile' }));
 }
 const cname = c => (S.lang === 'it' && c.nameIt) || c.name;
-const owned = id => !!S.cards[id];
 const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
-function cardHTML(c, dim) {
+function cardHTML(c) {
   const img = `<img loading="lazy" decoding="async" src="${imgSrc(c)}" data-alts="${imgAlts(c)}" alt="${esc(cname(c))}" onerror="imgFail(this)">`;
-  const o = owned(c.id);
-  return `<div class="card ${dim && !o ? 'miss' : ''}" data-id="${esc(c.id)}">
+  return `<div class="card" data-id="${esc(c.id)}">
     <div class="im">${img}<span class="badge ${c.rar}">${c.rar}</span>
-    <button class="own ${o ? 'on' : ''}" data-own="${esc(c.id)}" aria-label="Ce l'ho">${CHECK}</button></div>
+</div>
     <div class="cap">${esc(c.set)} · ${esc(c.num)}</div></div>`;
 }
 
@@ -260,47 +232,14 @@ function toast(t) {
   const el = $('#toast'); el.textContent = t; el.classList.add('on');
   clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800);
 }
-function toggleOwn(c) {
-  if (S.cards[c.id]) { delete S.cards[c.id]; toast('Rimossa dalla collezione'); }
-  else {
-    S.cards[c.id] = { id: c.id, name: c.name, nameIt: c.nameIt, rar: c.rar, set: c.set, order: c.order, num: c.num, path: c.path, t: Date.now() };
-    toast('Aggiunta: ' + cname(c) + ' (' + c.rar + ')');
-  }
-  save(); refresh();
-}
-const findCard = id => S.cards[id] || (E.cards.find(c => c.id === id));
-
-/* ---------- vista: collezione ---------- */
-const C = { q: '', f: 'all' };
-function renderCol() {
-  const all = Object.values(S.cards);
-  $('#s-tot').textContent = all.length;
-  $('#s-ar').textContent = all.filter(c => c.rar === 'AR').length;
-  $('#s-sar').textContent = all.filter(c => c.rar === 'SAR').length;
-  $('#hsub').textContent = all.length ? all.length + (all.length === 1 ? ' carta' : ' carte') : '';
-  const q = C.q.trim().toLowerCase();
-  const list = all.filter(c => (C.f === 'all' || c.rar === C.f) && (!q || (c.name + ' ' + (c.nameIt || '') + ' ' + c.set).toLowerCase().includes(q)));
-  const box = $('#c-list');
-  if (!all.length) {
-    box.innerHTML = '<div class="empty"><b>Nessuna carta ancora</b>Vai su <em>Esplora</em>, cerca un Pokémon e tocca il segno di spunta sulle AR/SAR che possiedi.</div>';
-    return;
-  }
-  if (!list.length) { box.innerHTML = '<div class="empty"><b>Nessun risultato</b>Prova con un altro filtro.</div>'; return; }
-  const groups = {};
-  list.forEach(c => (groups[baseName(cname(c))] ||= []).push(c));
-  box.innerHTML = Object.keys(groups).sort((a, b) => a.localeCompare(b)).map(g => {
-    const cs = groups[g].sort((a, b) => b.order - a.order);
-    return `<div class="ghead"><h2>${esc(g)}</h2><span>${cs.length}</span></div><div class="grid">${cs.map(c => cardHTML(c)).join('')}</div>`;
-  }).join('');
-}
+const findCard = id => E.cards.find(c => c.id === id);
 
 /* ---------- vista: esplora ---------- */
 const E = { q: '', re: null, cards: [], f: 'all', similar: false, loading: false, err: '' };
-function ownedCount(name) { const re = nameRe(name); return Object.values(S.cards).filter(c => matchName(c, re)).length; }
 function renderChips() {
   const items = S.follow.length ? S.follow : POPULAR;
   $('#e-chips').innerHTML = (S.follow.length ? '' : '') + items.map(n =>
-    `<button class="chip" data-chip="${esc(n)}">${S.follow.length ? '★ ' : ''}${esc(n)}${S.follow.length ? `<i>${ownedCount(n)}</i>` : ''}</button>`).join('');
+    `<button class="chip" data-chip="${esc(n)}">${S.follow.length ? '★ ' : ''}${esc(n)}</button>`).join('');
 }
 function renderExp() {
   renderChips();
@@ -308,22 +247,21 @@ function renderExp() {
   if (E.loading) { box.innerHTML = '<div class="spin"></div>'; return; }
   if (E.err) { box.innerHTML = `<div class="empty"><b>Errore</b>${esc(E.err)}<br><br><button class="btn sec sm" id="e-retry">Riprova</button></div>`; return; }
   if (!E.q) {
-    box.innerHTML = `<div class="empty"><b>Cerca un Pokémon</b>Vedrai tutte le sue carte AR e SAR, con i set in cui sono uscite.${S.follow.length ? '' : '<br>Tocca un nome qui sopra per iniziare.'}</div>`;
+    box.innerHTML = `<div class="empty"><b>Cerca un Pokémon</b>Vedrai tutte le sue carte AR, SAR, Alternate Art e Gallery, con i set in cui sono uscite.${S.follow.length ? '' : '<br>Tocca un nome qui sopra per iniziare.'}</div>`;
     return;
   }
   const base = E.similar ? E.cards : E.cards.filter(c => matchName(c, E.re));
   const list = base.filter(c => E.f === 'all' || c.rar === E.f);
-  const nOwn = base.filter(c => owned(c.id)).length;
   const fol = S.follow.some(n => n.toLowerCase() === E.q.toLowerCase());
-  let h = `<div class="rhead"><div><h2>${esc(E.q)}</h2><p>${base.length} carte · ${nOwn} possedute</p></div>
+  let h = `<div class="rhead"><div><h2>${esc(E.q)}</h2><p>${base.length} ${base.length === 1 ? 'carta' : 'carte'}</p></div>
     <button class="star ${fol ? 'on' : ''}" id="e-star" aria-label="Segui">
     <svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button></div>
-    <div class="seg" id="e-seg">${[['all','Tutte'],['AR','AR'],['SAR','SAR']].map(([k, l]) => `<button data-f="${k}" class="${E.f === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="seg" id="e-seg">${[['all','Tutte'],['AR','AR'],['SAR','SAR'],['ALT','Alt Art'],['TG','Gallery']].map(([k, l]) => `<button data-f="${k}" class="${E.f === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <label class="chk"><input type="checkbox" id="e-sim" ${E.similar ? 'checked' : ''}>Mostra anche nomi simili (es. Mew → Mewtwo)</label>`;
   if (!list.length) {
     h += `<div class="empty"><b>Nessuna carta trovata</b>${base.length ? 'Cambia filtro.' : 'Controlla il nome oppure attiva i nomi simili.'}</div>`;
   } else {
-    h += `<div class="grid">${list.map(c => cardHTML(c, true)).join('')}</div>`;
+    h += `<div class="grid">${list.map(c => cardHTML(c)).join('')}</div>`;
   }
   box.innerHTML = h;
 }
@@ -362,7 +300,7 @@ async function renderDex() {
   if (D.sort === 'az') v = [...v].sort((a, b) => dname(a).localeCompare(dname(b), S.lang));
   $('#d-list').innerHTML = v.length ? v.map(d => `<div class="dex ${S.dex[d.id] ? 'on' : ''}" data-dex="${d.id}">
     <img loading="lazy" src="img/dex/${d.id}.png" alt="">
-    <div class="nm"><b>${esc(dname(d))}</b><small>#${String(d.id).padStart(4, '0')}${d.n ? ' · ' + d.n + ' AR/SAR' : ''}</small></div>
+    <div class="nm"><b>${esc(dname(d))}</b><small>#${String(d.id).padStart(4, '0')}${d.n ? ' · ' + d.n + (d.n === 1 ? ' carta' : ' carte') : ''}</small></div>
     ${d.n ? `<button class="go" data-go="${d.id}">Carte</button>` : ''}
     <div class="tick">${CHECK}</div></div>`).join('')
     : '<div class="empty"><b>Nessun Pokémon</b>Cambia ricerca o filtro.</div>';
@@ -382,24 +320,17 @@ function toggleDex(id) {
 /* ---------- modale carta ---------- */
 function openCard(id) {
   const c = findCard(id); if (!c) return;
-  const o = owned(id);
   $('#sheet').innerHTML = `<img src="${imgSrc(c, 'high')}" data-alts="${imgAlts(c, 'high')}" alt="${esc(cname(c))}" onerror="imgFail(this)">
     <h3>${esc(cname(c))}</h3>
     <p><span class="badge ${c.rar}" style="position:static">${c.rar}</span> ${RAR_FULL[c.rar]}<br>${esc(c.set)} · n° ${esc(c.num)}</p>
-    <div class="row"><button class="btn ${o ? 'danger' : ''}" data-mown="${esc(id)}">${o ? 'Rimuovi dalla collezione' : 'Ce l\'ho!'}</button>
-    <button class="btn sec" data-close>Chiudi</button></div>`;
+    <div class="row"><button class="btn sec" data-close>Chiudi</button></div>`;
   $('#modal').classList.add('on');
 }
 const closeModal = () => $('#modal').classList.remove('on');
 
 /* ---------- eventi ---------- */
 function refresh() {
-  renderCol();
-  if ($('#v-exp').classList.contains('on') || E.q) renderExpKeepScroll();
-  if ($('#modal').classList.contains('on')) {
-    const id = ($('#sheet').querySelector('[data-mown]') || {}).dataset?.mown;
-    if (id && findCard(id)) openCard(id); else closeModal();
-  }
+  if (E.q) renderExpKeepScroll();
 }
 function renderExpKeepScroll() { const m = $('#main'), y = m.scrollTop; renderExp(); m.scrollTop = y; }
 
@@ -413,10 +344,6 @@ document.addEventListener('click', e => {
   }
   const dx = t.closest('[data-dex]');
   if (dx) { toggleDex(dx.dataset.dex); return; }
-  const own = t.closest('[data-own]');
-  if (own) { e.stopPropagation(); const c = findCard(own.dataset.own); if (c) toggleOwn(c); return; }
-  const mo = t.closest('[data-mown]');
-  if (mo) { const c = findCard(mo.dataset.mown); if (c) toggleOwn(c); return; }
   if (t.closest('[data-close]') || t.id === 'modal') { closeModal(); return; }
   const card = t.closest('.card');
   if (card) { openCard(card.dataset.id); return; }
@@ -434,8 +361,7 @@ document.addEventListener('click', e => {
       if (seg.dataset.s) D.sort = seg.dataset.s; else D.f = seg.dataset.f;
       seg.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === seg));
       renderDex(); $('#main').scrollTop = 0;
-    } else if (seg.parentElement.id === 'c-seg') { C.f = seg.dataset.f; seg.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === seg)); renderCol(); }
-    else { E.f = seg.dataset.f; renderExp(); }
+    } else { E.f = seg.dataset.f; renderExp(); }
     return;
   }
   const nav = t.closest('nav button');
@@ -453,13 +379,12 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 $('#e-form').addEventListener('submit', e => { e.preventDefault(); search($('#e-q').value); });
 $('#d-q').addEventListener('input', e => { D.q = e.target.value; renderDex(); });
-$('#c-q').addEventListener('input', e => { C.q = e.target.value; renderCol(); });
 
 /* impostazioni */
 $('#o-lang').value = S.lang;
 $('#o-lang').addEventListener('change', e => { S.lang = e.target.value; save(); refresh(); renderDex(); });
 $('#o-exp').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify({ app: 'collekmon', v: 1, cards: S.cards, follow: S.follow, dex: S.dex }, null, 1)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ app: 'collekmon', v: 1, follow: S.follow, dex: S.dex }, null, 1)], { type: 'application/json' });
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'collekmon-backup.json' });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   toast('Backup esportato');
@@ -469,20 +394,19 @@ $('#o-file').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
     const d = JSON.parse(await f.text());
-    if (d.app !== 'collekmon' || typeof d.cards !== 'object') throw 0;
+    if (d.app !== 'collekmon' || typeof d.dex !== 'object') throw 0;
     let n = 0;
-    for (const [id, c] of Object.entries(d.cards)) if (!S.cards[id] && c && c.id && c.name && RAR[c.rar]) { S.cards[id] = c; n++; }
-    for (const k of Object.keys(d.dex || {})) if (/^\d+$/.test(k)) S.dex[k] = 1;
+    for (const k of Object.keys(d.dex || {})) if (/^\d+$/.test(k) && !S.dex[k]) { S.dex[k] = 1; n++; }
     (d.follow || []).forEach(x => { if (typeof x === 'string' && !S.follow.includes(x)) S.follow.push(x); });
-    save(); refresh(); renderChips(); toast(n + ' carte importate');
+    save(); refresh(); renderChips(); renderDex(); toast(n + ' Pokémon importati');
   } catch { toast('File di backup non valido'); }
 });
 $('#o-reset').addEventListener('click', () => {
-  if (!confirm('Eliminare tutta la collezione da questo dispositivo? Non si può annullare.')) return;
-  S.cards = {}; S.follow = []; S.dex = {}; save(); refresh(); renderChips(); renderDex(); toast('Collezione azzerata');
+  if (!confirm('Togliere tutte le spunte del Pokédex da questo dispositivo? Non si può annullare.')) return;
+  S.follow = []; S.dex = {}; save(); refresh(); renderChips(); renderDex(); toast('Pokédex azzerato');
 });
 
-getCatalog().catch(() => {}); renderCol(); renderExp();
+getCatalog().catch(() => {}); renderExp();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
